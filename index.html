@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Gizi Neonatus</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1c2430;--mu:#5d6b7c;--ac:#1f6fb2;--bd:#dde3ea;--ok:#e8f3ec;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151b;--card:#18202a;--tx:#e8edf2;--mu:#98a6b5;--ac:#6db3f2;--bd:#2a3542;--ok:#1b2b22}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px;max-width:640px;margin:auto}
+h1{font-size:19px;margin:6px 0 10px}h2{font-size:15px;margin:0 0 8px;color:var(--ac)}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:12px;color:var(--mu);display:block}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{width:100%;padding:11px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:600 15px inherit;margin-top:8px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd)}
+.r:last-child{border:0}.r b{text-align:right}.n{font-size:12px;color:var(--mu);margin-top:6px}
+.w{overflow-x:auto}
+</style></head><body>
+<h1>Kalkulator Gizi Neonatus</h1>
+<div class="n" id="cn" style="margin:-4px 0 10px"></div>
+<div class="c"><h2>Data bayi</h2><label>Cari pasien (nama atau No. RM)</label><div style="display:flex;gap:8px"><input type="text" id="qs" placeholder="Ketik nama atau No. RM" autocomplete="off" style="flex:1"><button type="button" style="margin-top:0;width:auto;padding:0 20px;touch-action:manipulation" onclick="searchPt()">Cari</button></div><div id="sr" style="margin:4px 0 10px"></div><label>Pasien tersimpan</label><select id="pl"><option value="">— pilih —</option></select><div class="g" style="margin:8px 0 10px"><button style="margin-top:0" onclick="loadPt()">Muat data</button><button style="margin-top:0;background:var(--mu)" onclick="newPt()">Pasien baru</button></div><div class="g">
+<div><label>Nama bayi</label><input type="text" id="nm" placeholder="Nama" autocomplete="off"></div><div><label>No. rekam medis</label><input type="text" id="rm" placeholder="mis. 123456" autocomplete="off"></div>
+<div><label>Bayi ke- (isi untuk kembar)</label><input type="text" id="bk" placeholder="mis. A / B atau 1 / 2" autocomplete="off"></div>
+<div><label>Jenis kelamin</label><select id="sex"><option value="M">Laki-laki</option><option value="F">Perempuan</option></select></div>
+<div><label>Tanggal lahir</label><input type="date" id="dob"></div>
+<div><label>Usia gestasi lahir (minggu)</label><input type="number" id="gw" min="22" max="44" placeholder="mis. 30"></div>
+<div><label>+ hari (0–6)</label><input type="number" id="gd" min="0" max="6" value="0"></div>
+<div><label>Tanggal pengukuran</label><input type="date" id="dt"></div>
+<div><label>Rute nutrisi</label><select id="route"><option value="EN">Enteral</option><option value="PN">Parenteral</option></select></div>
+<div><label>BB lahir (g)</label><input type="number" id="bw0"></div>
+<div><label>BB sekarang (g)</label><input type="number" id="bw1"></div>
+<div><label>PB lahir (cm)</label><input type="number" step="0.1" id="l0"></div>
+<div><label>PB sekarang (cm)</label><input type="number" step="0.1" id="l1"></div>
+<div><label>LK lahir (cm)</label><input type="number" step="0.1" id="h0"></div>
+<div><label>LK sekarang (cm)</label><input type="number" step="0.1" id="h1"></div>
+<div><label>PN dimulai pada</label><select id="pnw"><option value="a">≤ 4 hari pertama</option><option value="b">&gt; 4 hari</option></select></div>
+<div><label>Target kenaikan BB (g/kg/hari)</label><input type="number" id="gain" value="15"></div>
+<div><label>Hitung berat target dalam (hari)</label><input type="number" id="td" value="14"></div>
+</div><button onclick="calc();savePt(false)">Hitung</button><button onclick="savePt(true)" style="background:var(--mu)">Simpan ke spreadsheet</button><div class="n" id="st"></div></div>
+<div id="out"></div>
+<div class="c"><h2>Tambahkan pengukuran</h2>
+<div class="g"><div><label>Tanggal ukur</label><input type="date" id="ld"></div><div><label>BB (g)</label><input type="number" id="lw"></div>
+<div><label>PB (cm)</label><input type="number" step="0.1" id="ll"></div><div><label>LK (cm)</label><input type="number" step="0.1" id="lh"></div></div>
+<button onclick="addLog()">Tambahkan pengukuran</button><div class="n" id="ls"></div><div id="loglist" class="n"></div>
+<div class="n">Pengukuran tampil sebagai titik di grafik Fenton dan WHO, dan otomatis disimpan ke spreadsheet bila No. rekam medis sudah diisi (isi juga "Bayi ke-" untuk kembar).</div></div>
+<div class="c"><h2>Grafik Fenton</h2>
+<div class="w"><canvas id="cv" width="846" height="1092" style="width:100%;height:auto;margin-top:8px"></canvas></div>
+<button id="zf" style="background:var(--mu)" onclick="zoomC('cv','zf',200)">Perbesar grafik</button>
+<div class="n"><span style="color:#d11">●</span> BB &nbsp;<span style="color:#1565c0">●</span> PB &nbsp;<span style="color:#0a8a3c">●</span> LK. Titik pertama = data lahir; sumbu X = usia gestasi koreksi (PMA, minggu). Grafik perempuan: Fenton 2025; laki-laki: Fenton 2013 (sesuai gambar yang Anda unggah). Posisi titik dikalibrasi dari gambar, akurat ±1 mm; tidak menggantikan plot resmi.</div></div>
+<div class="c"><h2>Grafik WHO 0–6 bulan (usia koreksi)</h2>
+<label>Jenis grafik</label><select id="w2" onchange="plotWho2()"><option value="WFA">Berat badan menurut umur (0–6 bulan)</option><option value="LFA">Panjang badan menurut umur (0–6 bulan)</option><option value="HC">Lingkar kepala menurut umur (0–13 minggu)</option><option value="WFL">Berat badan menurut panjang badan (45–110 cm)</option></select>
+<div class="w"><canvas id="c2" width="800" height="560" style="width:100%;height:auto;margin-top:8px"></canvas></div>
+<button id="zb" style="background:var(--mu)" onclick="zoomC('c2','zb',260)">Perbesar grafik</button>
+<div class="n" id="i2"></div>
+<div class="n">Grafik resmi WHO Child Growth Standards (z-score −3 sampai +3). Jenis kelamin mengikuti pilihan di atas. Sumbu X = usia koreksi, kecuali BB menurut PB (sumbu X = panjang badan). Grafik lingkar kepala hanya mencakup 0–13 minggu. Titik dengan usia koreksi negatif atau di luar rentang grafik tidak digambar. Titik berasal dari data lahir, pengukuran sekarang, dan riwayat pengukuran.</div></div>
+<div class="c"><h2>Grafik WHO 0–5 tahun (usia koreksi)</h2>
+<label>Jenis grafik</label><select id="wk" onchange="plotWho()"><option value="WFA">Berat badan menurut umur</option><option value="LFA">Panjang badan menurut umur</option><option value="HC">Lingkar kepala menurut umur</option><option value="BMI">IMT menurut umur</option><option value="WFL">Berat badan menurut panjang badan</option></select>
+<div class="w"><canvas id="cw" width="800" height="560" style="width:100%;height:auto;margin-top:8px"></canvas></div>
+<button id="z5" style="background:var(--mu)" onclick="zoomC('cw','z5',260)">Perbesar grafik</button>
+<div class="n" id="i5"></div>
+<div class="n">Jenis kelamin mengikuti pilihan di atas. Garis z-score −3 sampai +3. Sumbu X = usia koreksi (bulan; titik dengan usia koreksi negatif tidak digambar) atau panjang badan untuk BB/PB. Titik berasal dari data lahir, pengukuran sekarang, dan riwayat pengukuran.</div></div>
+<div hidden class="c"><h2>Data Fenton 2025 (opsional)</h2>
+<div class="n" style="margin:0 0 6px"><b>Sudah tertanam:</b> LMS panjang badan Fenton 22–50 mgg (L=1, dari tabel yang Anda unggah; dipakai untuk kedua jenis kelamin). BB dan LK masih perlu data. Tabel LMS Fenton 2025 tidak dipublikasikan terbuka (diminta ke penulis: tfenton@ucalgary.ca). Tempel data di sini agar persentil, z-score, dan BB ideal (P50) terhitung. Format per baris: <b>parameter,sex,minggu,L,M,S</b> — parameter w/l/h (berat/panjang/lingkar kepala), sex M/F.</div>
+<label>Satuan berat pada data</label><select id="wu"><option value="1">gram</option><option value="1000">kg</option></select>
+<label style="margin-top:6px">Data CSV</label><textarea id="csv" rows="5" placeholder="w,M,24,-0.3,650,0.14"></textarea>
+<button onclick="saveCsv()">Simpan data</button></div>
+<div class="c"><h2>Klasifikasi BB lahir menurut masa kehamilan (Lubchenco)</h2><div class="w"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--mu)"><th>GA (mgg)</th><th>Kategori</th><th>KMK (g)</th><th>SMK (g)</th><th>BMK (g)</th></tr><tr><td>24</td><td>Kurang bulan</td><td>&lt; 500</td><td>500–800</td><td>&gt; 800</td></tr><tr><td>26</td><td>Kurang bulan</td><td>&lt; 600</td><td>600–1050</td><td>&gt; 1050</td></tr><tr><td>28</td><td>Kurang bulan</td><td>&lt; 750</td><td>750–1350</td><td>&gt; 1350</td></tr><tr><td>30</td><td>Kurang bulan</td><td>&lt; 950</td><td>950–1650</td><td>&gt; 1650</td></tr><tr><td>32</td><td>Kurang bulan</td><td>&lt; 1200</td><td>1200–2050</td><td>&gt; 2050</td></tr><tr><td>34</td><td>Kurang bulan</td><td>&lt; 1550</td><td>1550–2500</td><td>&gt; 2500</td></tr><tr><td>36</td><td>Kurang bulan</td><td>&lt; 1950</td><td>1950–2950</td><td>&gt; 2950</td></tr><tr><td>38</td><td>Cukup bulan</td><td>&lt; 2350</td><td>2350–3400</td><td>&gt; 3400</td></tr><tr><td>40</td><td>Cukup bulan</td><td>&lt; 2500</td><td>2500–3800</td><td>&gt; 3800</td></tr><tr><td>42</td><td>Lebih bulan</td><td>&lt; 2700</td><td>2700–4050</td><td>&gt; 4050</td></tr></table></div><div class="n">KMK = kecil masa kehamilan (SGA), SMK = sesuai masa kehamilan (AGA), BMK = besar masa kehamilan (LGA). Untuk minggu ganjil dan hari, batas diinterpolasi linear di antara dua baris tabel.</div></div>
+<div class="c"><h2>Referensi</h2><div class="n" style="margin:0">
+• Fenton TR, et al. Paediatr Perinat Epidemiol 2025;39:543-555 (kurva pertumbuhan prematur generasi ketiga).<br>
+• Shukla H, Ferrara A. Am J Dis Child 1986;140:786-8 (panjang insersi kateter umbilikalis): UAC = 3 × BB(kg) + 9 cm; UVC = UAC/2 + 1 cm.<br>
+• Standar WHO (LMS BB/U, PB/U, BB/PB) dari berkas who_lms_standards.csv.<br>
+• Fierson WM, AAP Section on Ophthalmology. Pediatrics 2018;142:e20183061 (skrining ROP).<br>
+• Kebutuhan energi/protein/lemak/glukosa/cairan: materi MNT NICU–PICU (NICE 2020, ESPGHAN, ASPEN).<br>
+Alat bantu hitung; keputusan klinis tetap mengikuti protokol unit dan DPJP.</div></div>
+<?!= include('Data_Gambar'); ?>
+<?!= include('Data_WCH'); ?>
+<?!= include('Data_WHO'); ?>
+<?!= include('Data_WC6'); ?>
+<script>
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);$('dt').value=today;
+let rows=[];const FL=[[22,28.720,.079],[23,30.303,.076],[24,31.893,.073],[25,33.372,.071],[26,34.851,.069],[27,36.330,.067],[28,37.809,.065],[29,39.103,.063],[30,40.398,.060],[31,41.693,.058],[32,42.987,.056],[33,44.042,.054],[34,45.098,.051],[35,46.155,.049],[36,47.212,.047],[37,48.190,.046],[38,49.168,.045],[39,50.146,.044],[40,51.114,.043],[41,51.859,.043],[42,52.693,.043],[43,53.469,.043],[44,54.238,.042],[45,54.960,.042],[46,55.681,.042],[47,56.437,.041],[48,57.103,.041],[49,57.679,.042],[50,58.301,.041]];
+try{const s=localStorage.getItem('fenton');if(s){$('csv').value=s;}}catch(e){}
+function parse(){rows=[];$('csv').value.split(/\n/).forEach(l=>{const p=l.split(/[,;\t]/).map(x=>x.trim());if(p.length<6)return;const w=parseFloat(p[2]),L=parseFloat(p[3]),M=parseFloat(p[4]),S=parseFloat(p[5]);if([w,L,M,S].some(isNaN))return;const sx=/^(m|l)/i.test(p[1])?'M':/^(f|p)/i.test(p[1])?'F':'';if(!sx)return;rows.push({k:p[0][0].toLowerCase(),s:sx,w,L,M,S})});['M','F'].forEach(sx=>{if(!rows.some(r=>r.k=='l'&&r.s==sx))FL.forEach(a=>rows.push({k:'l',s:sx,w:a[0],L:1,M:a[1],S:a[2]}))})}
+function saveCsv(){parse();try{localStorage.setItem('fenton',$('csv').value)}catch(e){}alert(rows.length+' baris data terbaca.');calc()}
+parse();
+function lms(k,s,w){const a=rows.filter(r=>r.k==k&&r.s==s).sort((x,y)=>x.w-y.w);if(!a.length||w<a[0].w||w>a[a.length-1].w)return null;for(let i=0;i<a.length-1;i++){if(w>=a[i].w&&w<=a[i+1].w){const t=(w-a[i].w)/((a[i+1].w-a[i].w)||1),f=q=>a[i][q]+(a[i+1][q]-a[i][q])*t;return{L:f('L'),M:f('M'),S:f('S')}}}return a[a.length-1]}
+function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+function pct(k,s,w,v){const p=lms(k,s,w);if(!p||!v)return null;const z=p.L?(Math.pow(v/p.M,p.L)-1)/(p.L*p.S):Math.log(v/p.M)/p.S;return{z,p:50*(1+erf(z/Math.SQRT2)),M:p.M}}
+const D=(a,b)=>Math.round((Date.UTC(...b.split('-').map((x,i)=>i==1?x-1:+x))-Date.UTC(...a.split('-').map((x,i)=>i==1?x-1:+x)))/864e5);
+const wd=n=>(n<0?'-':'')+Math.floor(Math.abs(n)/7)+' mgg '+Math.abs(n)%7+' hr';
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const R=(t,v)=>`<div class="r"><span>${t}</span><b>${v}</b></div>`;
+const rg=(lo,hi,kg,u)=>`${lo}–${hi} ${u}/kg → <b>${(lo*kg).toFixed(1)}–${(hi*kg).toFixed(1)} ${u}/hari</b>`;
+function who(key,x){const t=WHO[key];if(!t||x<0||x>=t.length-1)return null;const i=Math.floor(x),f=x-i,a=t[i],b=t[i+1],g=j=>a[j]+(b[j]-a[j])*f;return{L:g(0),M:g(1),S:g(2)}}
+function zp(r,v){const z=Math.abs(r.L)>1e-6?(Math.pow(v/r.M,r.L)-1)/(r.L*r.S):Math.log(v/r.M)/r.S;return{z,p:50*(1+erf(z/Math.SQRT2)),M:r.M}}
+function pc(o){return o?`${o.p.toFixed(1)} (z ${o.z.toFixed(2)}) · ${o.src}`:'—'}
+const LUB=[[24,500,800],[26,600,1050],[28,750,1350],[30,950,1650],[32,1200,2050],[34,1550,2500],[36,1950,2950],[38,2350,3400],[40,2500,3800],[42,2700,4050]];
+function lub(ga,bw){const w=ga/7;if(w<24||w>42)return 'di luar rentang tabel (24–42 mgg)';const i=Math.min(Math.floor((w-24)/2),8),f=(w-24-2*i)/2,a=LUB[i],b=LUB[i+1],lo=a[1]+(b[1]-a[1])*f,hi=a[2]+(b[2]-a[2])*f;return (bw<lo?'KMK (kecil masa kehamilan)':bw>hi?'BMK (besar masa kehamilan)':'SMK (sesuai masa kehamilan)')+' · batas SMK '+Math.round(lo)+'–'+Math.round(hi)+' g'}
+function calc(){
+const sex=$('sex').value,dob=$('dob').value,dt=$('dt').value,gw=+$('gw').value,gd=+$('gd').value||0,bw0=+$('bw0').value,bw1=+$('bw1').value||bw0;
+if(!dob||!gw||!bw0){$('out').innerHTML='<div class="c">Isi tanggal lahir, usia gestasi lahir, dan BB lahir.</div>';return}
+const ga=gw*7+gd,age=D(dob,dt),pma=ga+age;
+if(age<0){$('out').innerHTML='<div class="c">Tanggal pengukuran sebelum tanggal lahir.</div>';return}
+const pre=ga<259,corr=pre?age-(280-ga):age,kg=bw1/1000,wu=+$('wu').value,pw=pma/7;
+const cls=bw0<1000?'BBLASR (&lt;1000 g)':bw0<1500?'BBLSR (&lt;1500 g)':bw0<2500?'BBLR (&lt;2500 g)':'BB normal (≥2500 g)';
+const gcls=ga<196?'Extremely preterm (&lt;28 mgg)':ga<224?'Very preterm (28–&lt;32)':ga<259?'Moderate–late preterm (32–&lt;37)':'Aterm';
+let h='<div class="c"><h2>Usia</h2>'+R('Usia kronologis',age+' hari ('+wd(age)+')')+R('Hari rawat/hari kehidupan ke',age+1)+R('Usia gestasi lahir',ga+' hari ('+wd(ga)+')')+R('Usia gestasi koreksi saat ini (PMA)',pma+' hari ('+wd(pma)+')')+R('Usia koreksi',pre?(corr<0?'belum mencapai aterm: '+wd(corr)+' ('+corr+' hari)':corr+' hari ('+wd(corr)+', ±'+(corr/30.4).toFixed(1)+' bln)'):'tidak dikoreksi (aterm)')+R('Klasifikasi',gcls+'; '+cls)+R('BB lahir menurut masa kehamilan (Lubchenco)',lub(ga,bw0))+'</div>';
+const gS=(k,v0,u)=>pc(pct(k,sex,ga/7,v0));
+const xnow=pre?(pma>=280?pma-280:-1):age;
+const mk=(k,v,bt)=>{if(!v)return null;if(bt?ga>=259:xnow>=0){const r=who({w:'BBU',l:'TBU',h:'LKU'}[k]+sex,bt?0:xnow);if(r){const o=zp(r,k=='w'?v/1000:v);o.src='WHO';return o}}const o=pct(k,sex,bt?ga/7:pw,k=='w'?v/wu:v);if(o)o.src='Fenton';return o};
+const w0=mk('w',bw0,1),w1=mk('w',bw1,0),l1=mk('l',+$('l1').value,0),h1=mk('h',+$('h1').value,0),l0=mk('l',+$('l0').value,1),h0=mk('h',+$('h0').value,1);
+let wl=null;const ln=+$('l1').value;if(ln>=45&&ln<=110&&bw1&&(pre?pma>=280:true)){const r=who('BBPB'+sex,(ln-45)*10);if(r){wl=zp(r,kg);wl.src='WHO'}}let bm=null;if(ln>=45&&bw1&&xnow>=0){const rb=who('IMTU'+sex,xnow);if(rb){bm=zp(rb,kg/Math.pow(ln/100,2));bm.src='WHO'}}
+const sga=w0?(w0.p<10?'SGA (&lt;P10)':w0.p>90?'LGA (&gt;P90)':'AGA (P10–P90)'):'';
+h+='<div class="c"><h2>Antropometri (Fenton &lt;40 mgg PMA; WHO setelah aterm)</h2>'+R('BB lahir persentil',pc(w0)+(sga?' · '+sga:''))+R('PB lahir persentil',pc(l0))+R('LK lahir persentil',pc(h0))+R('BB sekarang persentil',pc(w1))+R('PB sekarang persentil',pc(l1))+R('LK sekarang persentil',pc(h1))+R('BB/PB sekarang persentil',pc(wl))+R('IMT/U sekarang persentil',pc(bm))+R('BB ideal (P50) pada usia ini',w1?(()=>{const m=w1.src=='WHO'?w1.M*1000:w1.M*wu;return Math.round(m)+' g (selisih '+Math.round(bw1-m)+' g)'})():'—');
+h+='<div class="n">WHO (usia koreksi) dipakai bila PMA ≥40 mgg atau bayi lahir aterm. Untuk lahir prematur dan PMA &lt;40 mgg, persentil memerlukan data LMS Fenton'+(rows.some(r=>r.k=='w')?'.':' (tempel di bagian bawah; PB sudah tertanam).'+'')+'</div>';
+h+='</div>';
+const gv=age>0&&bw0>0?(1000*Math.log(bw1/bw0)/age).toFixed(1):'—';
+const gp=+$('gain').value||15,td=+$('td').value||14,tw=bw1*Math.pow(1+gp/1000,td);
+h+='<div class="c"><h2>Berat badan target</h2>'+R('Kenaikan BB aktual (lahir→sekarang, eksponensial)',gv+' g/kg/hari')+R('Target kenaikan',gp+' g/kg/hari ≈ '+(gp*kg).toFixed(0)+' g/hari')+R('BB target dalam '+td+' hari ('+addD(dt,td)+')','<b>'+Math.round(tw)+' g</b>')+'<div class="n">Laju dihitung dengan akumulasi harian (BB × (1+laju)^hari); sesuaikan target dengan protokol unit.</div></div>';
+const rt=$('route').value;let q='';
+if(rt=='EN'){const e=pre?[110,135]:[105,130];q+=R('Energi',rg(e[0],e[1],kg,'kkal'))+R('Protein',bw1<=1000?rg(4,4.5,kg,'g'):bw1<=1800?rg(3.5,4,kg,'g'):'tidak ada rentang di materi untuk BB &gt;1800 g')+R('Volume penuh',rg(150,180,kg,'mL'))+'<div class="n">Trophic feeding 10–25 mL/kg/hari; ASI fortifikasi/susu prematur 150–180 mL/kg cukup memenuhi target (ESPGHAN).</div>'}
+else{const a=$('pnw').value=='a',dl=age+1,fl=dl>=5?120:[60,80,100,120][dl-1];
+q+=R('Energi',a?rg(40,60,kg,'kkal')+' (target 75–120)':rg(75,120,kg,'kkal'))+R('Protein',pre?(a?rg(1.5,2,kg,'g')+' (target 3–4)':rg(3,4,kg,'g')):(a?rg(1,2,kg,'g')+' (target 2.5–3)':rg(2.5,3,kg,'g')))+R('Lemak',a?rg(1,2,kg,'g')+' (target 3–4)':rg(3,4,kg,'g'))+R('Glukosa',a?rg(6,9,kg,'g')+' (target 9–16)':rg(9,16,kg,'g'));
+const gl=(a?[6,9]:[9,16]).map(x=>(x*1000/1440).toFixed(1));q+=R('GIR setara',gl[0]+'–'+gl[1]+' mg/kg/mnt')+R('Cairan IV maks (hari ke-'+dl+')',dl<=5?fl+' mL/kg → '+(fl*kg).toFixed(0)+' mL/hari':'tabel NICE hanya s.d. hari 5; ikuti protokol unit')+'<div class="n">Hentikan PN bila lahir &lt;28 mgg sudah EN 140–150 mL/kg/hari, atau ≥28 mgg EN 120–140 mL/kg/hari.</div>'}
+h+='<div class="c"><h2>Kebutuhan ('+(rt=='EN'?'enteral':'parenteral')+') untuk BB '+bw1+' g</h2>'+q+'</div>';
+const uac=3*kg+9;h+='<div class="c"><h2>Panjang kateter umbilikalis (Shukla)</h2>'+R('UAC (posisi tinggi)',uac.toFixed(1)+' cm')+R('UVC',(uac/2+1).toFixed(1)+' cm')+'</div>';
+let rop;const sc=ga<=210||bw0<=1500;if(sc){const dd=ga<196?217-ga:28;rop='Skrining ROP diindikasikan. Pemeriksaan pertama: <b>'+addD(dob,dd)+'</b> ('+(ga<196?'PMA 31 mgg':'usia kronologis 4 mgg')+').'}else if(bw0<=2000||ga<=224)rop='Skrining hanya untuk bayi terpilih (BB 1500–2000 g atau GA &gt;30 mgg dengan perjalanan klinis tidak stabil) sesuai penilaian klinisi.';else rop='Di luar kriteria skrining ROP.';
+h+='<div class="c"><h2>Skrining ROP (Fierson/AAP 2018)</h2><div>'+rop+'</div></div>';
+$('out').innerHTML=h;plot()}
+
+const IMG={M:new Image(),F:new Image()};IMG.M.src=IMGM;IMG.F.src=IMGF;
+let log=[];try{log=JSON.parse(localStorage.getItem('glog')||'[]')}catch(e){}
+$('ld').value=today;$('sex').onchange=plot;
+function saveLog(){try{localStorage.setItem('glog',JSON.stringify(log))}catch(e){}savePt(false)}
+const GSR=window.google&&google.script&&google.script.run;
+const APP_VER='2026-12-16-n';
+const PF=['rm','bk','nm','sex','dob','gw','gd','dt','route','bw0','bw1','l0','l1','h0','h1','pnw','gain','td'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nk=v=>String(v||'').replace(/[\s|]/g,'').toUpperCase();
+const keyOf=o=>nk(o.rm)+'|'+nk(o.bk);
+const lbl=(rm,bk)=>'No. RM '+rm+(bk?' (bayi '+bk+')':'');
+let cur='';
+function st(m){$('st').textContent=m;$('ls').textContent=m}
+function zc(e){const dob=$('dob').value,gw=+$('gw').value,gd=+$('gd').value||0,sx=$('sex').value;
+if(!dob||!gw||!e.d)return null;const ga=gw*7+gd,age=D(dob,e.d);if(age<0)return null;
+const pma=ga+age,pre=ga<259,wu=+$('wu').value||1,xc=pre?(pma>=280?pma-280:-1):age;
+const mz=(k,v)=>{if(!v)return null;if(xc>=0){const r=who({w:'BBU',l:'TBU',h:'LKU'}[k]+sx,xc);if(r)return zp(r,k=='w'?v/1000:v)}return pct(k,sx,pma/7,k=='w'?v/wu:v)};
+let wl=null;if(e.l>=45&&e.l<=110&&e.w&&(pre?pma>=280:true)){const r=who('BBPB'+sx,(e.l-45)*10);if(r)wl=zp(r,e.w/1000)}
+return{pma:pma/7,xc,w:mz('w',e.w),l:mz('l',e.l),h:mz('h',e.h),wl}}
+const rz=o=>o&&isFinite(o.z)?+o.z.toFixed(2):'';
+function zcols(e){const c=zc(e);return c?{pma:+c.pma.toFixed(1),xc:c.xc>=0?c.xc:'',zw:rz(c.w),zl:rz(c.l),zh:rz(c.h),zwl:rz(c.wl),zs:c.xc>=0?'WHO':'Fenton'}:{}}
+function zs(e){const c=zc(e);if(!c)return'';const f=(n,o)=>o&&isFinite(o.z)?n+' '+o.z.toFixed(2):'';
+const a=[f('BB',c.w),f('PB',c.l),f('LK',c.h),f('BB/PB',c.wl)].filter(Boolean);
+return a.length?'z-score ('+(c.xc>=0?'WHO':'Fenton')+'): '+a.join(' · '):'z-score: belum tersedia'}
+function ptData(){const o={};PF.forEach(k=>o[k]=$(k).value);return o}
+function srv(name,args,ok,fail){
+if(!GSR){fail&&fail({message:'Hanya aktif di Google Apps Script (buka lewat URL aplikasi web yang berakhiran /exec).'});return}
+const r=GSR.withSuccessHandler(ok).withFailureHandler(fail||(()=>{}));
+if(typeof r[name]!=='function'){fail&&fail({message:'Fungsi server "'+name+'" tidak ditemukan. Ganti Code.gs dengan versi terbaru, lalu Deploy → Kelola deployment → Versi baru.'});return}
+try{r[name](...args)}catch(e){fail&&fail(e)}}
+function savePt(manual,force){const o=ptData();
+if(!o.rm.trim()){st('Isi No. rekam medis agar data tersimpan ke spreadsheet.');return}
+if(!GSR){if(manual)st('Penyimpanan ke spreadsheet hanya aktif di Google Apps Script.');return}
+const same=keyOf(o)===cur;
+st('Menyimpan…');srv('savePatient',[o,log.map(e=>Object.assign({},e,zcols(e))),!!(force||same)],r=>{
+if(r.status=='conflict'){
+const msg=lbl(r.rm,r.bk)+' sudah tersimpan atas nama "'+r.nm+'"'+(r.dob?' (lahir '+r.dob+')':'')+', berbeda dengan nama di formulir ("'+o.nm+'"). Menyimpan akan MENIMPA data tersebut.\n\nUntuk bayi kembar yang memakai satu No. RM, isi kolom "Bayi ke-" (mis. A dan B).';
+if(manual&&confirm(msg+'\n\nTimpa data lama?')){savePt(true,true);return}
+st(manual?'Dibatalkan. Data lama tidak diubah.':'⚠ '+lbl(r.rm,r.bk)+' sudah dipakai atas nama "'+r.nm+'". Data belum disimpan. Ubah No. RM atau isi "Bayi ke-" (untuk kembar), atau tekan "Simpan ke spreadsheet" untuk menimpa.');return}
+$('rm').value=r.rm;$('bk').value=r.bk;cur=keyOf(ptData());
+st('Tersimpan ke spreadsheet ('+r.stamp+').');listPt()},e=>st('Gagal menyimpan: '+(e&&e.message||e)))}
+function listPt(){srv('listPatients',[],a=>{const p=$('pl'),v=p.value;p.innerHTML='<option value="">— pilih —</option>'+a.map(x=>`<option value="${esc(x.rm)}|${esc(x.bk)}">${esc(x.rm)} — ${esc(x.nm)}${x.bk?' · bayi '+esc(x.bk):''}</option>`).join('');p.value=v},()=>{})}
+function loadPt(){const v=$('pl').value;if(!v){st('Pilih pasien dulu.');return}const i=v.indexOf('|');loadRm(v.slice(0,i),v.slice(i+1))}
+function loadRm(rm,bk){st('Memuat…');srv('getPatient',[rm,bk||''],r=>{if(!r){st('Data tidak ditemukan.');return}
+PF.forEach(k=>{if(r.f[k]!==undefined)$(k).value=r.f[k]});log=r.log||[];try{localStorage.setItem('glog',JSON.stringify(log))}catch(e){}
+cur=keyOf(ptData());$('pl').value=nk(rm)+'|'+nk(bk);$('sr').innerHTML='';st('Dimuat: '+r.f.nm+' ('+lbl(r.f.rm,r.f.bk)+').');calc();plot()},e=>st('Gagal memuat: '+(e&&e.message||e)))}
+function searchPt(typing){const q=$('qs').value.trim(),o=$('sr');if(!q){o.innerHTML='';return}
+if(!GSR){o.textContent='Pencarian hanya aktif di Google Apps Script (buka lewat URL aplikasi web yang berakhiran /exec).';return}
+o.textContent='Mencari…';
+const tid=setTimeout(()=>{if(o.textContent=='Mencari…')o.textContent='Server belum merespons. Periksa koneksi, atau pastikan Code.gs sudah diperbarui dan di-deploy sebagai versi baru.'},15000);
+srv('searchPatients',[q],a=>{clearTimeout(tid);if($('qs').value.trim()!==q)return;
+if(!a.length){o.textContent='Tidak ada pasien yang cocok dengan "'+q+'".';return}
+if(a.length==1&&!typing){o.innerHTML='';loadRm(a[0].rm,a[0].bk);return}
+o.innerHTML='<div class="n">'+a.length+' pasien ditemukan, pilih salah satu:</div>'+a.map(x=>`<button type="button" style="margin-top:6px;background:var(--mu);text-align:left" data-rm="${esc(x.rm)}" data-bk="${esc(x.bk||'')}">${esc(x.nm||'(tanpa nama)')} · RM ${esc(x.rm)}${x.bk?' · bayi '+esc(x.bk):''}${x.dob?' · lahir '+esc(x.dob):''}</button>`).join('')},
+e=>{clearTimeout(tid);o.textContent='Gagal mencari: '+(e&&e.message||e)})}
+$('sr').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.rm)loadRm(b.dataset.rm,b.dataset.bk||'')});
+$('qs').addEventListener('keydown',e=>{if(e.key=='Enter'||e.keyCode==13){e.preventDefault();searchPt()}});
+let qt;$('qs').addEventListener('input',()=>{clearTimeout(qt);const q=$('qs').value.trim();if(!q){$('sr').innerHTML='';return}if(q.length<2)return;qt=setTimeout(()=>searchPt(true),500)});
+function newPt(){if(!confirm('Kosongkan formulir untuk pasien baru? Data yang sudah tersimpan di spreadsheet tidak dihapus.'))return;
+const d={sex:'M',gd:'0',dt:today,route:'EN',pnw:'a',gain:'15',td:'14'};PF.forEach(k=>$(k).value=d[k]!==undefined?d[k]:'');
+log=[];cur='';try{localStorage.removeItem('glog')}catch(e){}$('pl').value='';$('out').innerHTML='';st('');plot()}
+let tmr;PF.forEach(k=>$(k).addEventListener('change',()=>{clearTimeout(tmr);tmr=setTimeout(()=>savePt(false),1200)}));
+(function(){const e=$('cn');
+if(!GSR){e.textContent='⚠ Mode lokal: halaman ini tidak berjalan di Google Apps Script, jadi data TIDAK tersimpan ke spreadsheet. Buka lewat URL aplikasi web yang berakhiran /exec.';e.style.color='#d11';return}
+e.textContent='Menghubungkan ke spreadsheet…';
+srv('ping',[],r=>{const nm=typeof r=='string'?r:r.name,v=typeof r=='string'?'':r.ver;
+if(v!==APP_VER){e.textContent='⚠ Code.gs belum diperbarui (versi server: '+(v||'lama')+', halaman: '+APP_VER+'). Ganti Code.gs, lalu Deploy → Kelola deployment → Versi baru.';e.style.color='#d11';return}
+e.textContent='✓ Terhubung ke spreadsheet: '+nm;listPt()},x=>{e.textContent='⚠ Gagal terhubung ke spreadsheet: '+(x&&x.message||x);e.style.color='#d11'})})();
+function addLog(){const d=$('ld').value,w=+$('lw').value,l=+$('ll').value,h=+$('lh').value,m=$('ls');
+if(!d){m.textContent='Isi tanggal ukur dulu.';return}
+if(!(w>0||l>0||h>0)){m.textContent='Isi minimal satu ukuran (BB, PB, atau LK).';return}
+const i=log.findIndex(e=>e.d==d);
+if(i>=0){if(!confirm('Sudah ada pengukuran tanggal '+d+'. Ganti dengan nilai baru?'))return;log[i]={d,w,l,h}}else log.push({d,w,l,h});
+log.sort((a,b)=>a.d<b.d?-1:1);['lw','ll','lh'].forEach(k=>$(k).value='');saveLog();plot()}
+function delLog(i){if(!confirm('Hapus pengukuran tanggal '+log[i].d+'?'))return;log.splice(i,1);saveLog();plot()}
+function plot(){
+$('loglist').innerHTML=log.map((e,i)=>`<div class="r"><span>${e.d}: ${e.w||'-'} g · ${e.l||'-'} cm · ${e.h||'-'} cm<br><small>${zs(e)}</small></span><a href="#" onclick="delLog(${i});return false">hapus</a></div>`).join('');
+const im=IMG[$('sex').value],c=$('cv').getContext('2d');
+const draw=()=>{c.drawImage(im,0,0,846,1092);
+const dob=$('dob').value,gw=+$('gw').value,gd=+$('gd').value||0;if(!dob||!gw)return;
+const ga=gw*7+gd,P=[{x:ga/7,w:+$('bw0').value/1000,l:+$('l0').value,h:+$('h0').value}];
+log.forEach(e=>P.push({x:(ga+D(dob,e.d))/7,w:e.w/1000,l:e.l,h:e.h}));
+const dt=$('dt').value;if(!log.some(e=>e.d==dt)&&(+$('bw1').value||+$('l1').value||+$('h1').value))P.push({x:(ga+D(dob,dt))/7,w:+$('bw1').value/1000,l:+$('l1').value,h:+$('h1').value});
+const X=w=>113+22.857*(w-22),F={w:[k=>980-103.125*k,'#d11'],l:[v=>50+(60-v)*10.3,'#1565c0'],h:[v=>50+(60-v)*10.3,'#0a8a3c']};
+for(const k in F){const q=P.filter(p=>p[k]>0&&p.x>=22&&p.x<=50);c.strokeStyle=c.fillStyle=F[k][1];c.lineWidth=2.5;c.beginPath();q.forEach((p,i)=>{const x=X(p.x),y=F[k][0](p[k]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();q.forEach(p=>{c.beginPath();c.arc(X(p.x),F[k][0](p[k]),5,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();c.strokeStyle=F[k][1]})}};
+if(im.complete)draw();else im.onload=draw;plotWho();plotWho2()}
+const W6I={};function whoNote(n,ng,ov){const a=[];if(ng)a.push(ng+' pengukuran belum digambar karena usia koreksi masih negatif (bayi belum mencapai usia aterm; gunakan grafik Fenton)');if(ov)a.push(ov+' pengukuran di luar rentang usia grafik');return(n?n+' titik digambar.':'Belum ada titik.')+(a.length?' '+a.join('; ')+'.':'')}
+function zoomC(cid,bid,p){const cv=$(cid),on=cv.dataset.z!='1';cv.dataset.z=on?'1':'0';cv.style.width=on?p+'%':'100%';$(bid).textContent=on?'Perkecil grafik':'Perbesar grafik'}
+function plotWho2(){
+const t=$('w2').value,sx=$('sex').value,k=t+sx,C=WC6[k],cv=$('c2'),inf=$('i2');if(!C)return;
+let im=W6I[k];if(!im){im=W6I[k]=new Image();im.onload=plotWho2;im.src=C.i;return}
+if(!im.complete||!im.naturalWidth)return;
+cv.width=C.w;cv.height=C.h;const c=cv.getContext('2d');c.drawImage(im,0,0);
+const len=t=='WFL',WK={WFA:'BBU',LFA:'TBU',HC:'LKU',WFL:'BBPB'}[t]+sx,tab=WHO[WK],U={WFA:'BB (kg)',LFA:'PB (cm)',HC:'LK (cm)',WFL:'BB (kg)'}[t];
+const dob=$('dob').value,gw=+$('gw').value,gd=+$('gd').value||0,pts=[];let ng=0,ov=0,lo=0;
+if(dob&&gw){const ga=gw*7+gd,off=ga<259?280-ga:0;
+const M=[{d:dob,w:+$('bw0').value,l:+$('l0').value,h:+$('h0').value}];
+log.forEach(e=>M.push({d:e.d,w:e.w,l:e.l,h:e.h}));
+const dt=$('dt').value;if(dt&&!log.some(e=>e.d==dt)&&(+$('bw1').value||+$('l1').value||+$('h1').value))M.push({d:dt,w:+$('bw1').value,l:+$('l1').value,h:+$('h1').value});
+M.forEach(e=>{const days=D(dob,e.d)-off;if(days<0){ng++;return}const kg=e.w/1000;let x=days,y=null;
+if(t=='WFA'&&kg)y=kg;else if(t=='LFA'&&e.l)y=e.l;else if(t=='HC'&&e.h)y=e.h;else if(t=='WFL'&&kg&&e.l){x=e.l;y=kg}
+if(y!=null){if(x<C.x0||x>C.x1){ov++;return}const out=y<C.y0?-1:y>C.y1?1:0;if(out)lo++;pts.push({x,y,days,out,px:C.ax+C.bx*x,py:C.ay+C.by*Math.min(Math.max(y,C.y0),C.y1)})}})}
+pts.sort((a,b)=>a.days-b.days);
+const r0=C.w/190;c.strokeStyle='#c00';c.lineWidth=r0*.5;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.px,p.py):c.moveTo(p.px,p.py));c.stroke();
+pts.forEach(p=>{c.beginPath();c.arc(p.px,p.py,r0,0,7);c.fillStyle=p.out?'#fff':'#c00';c.fill();c.strokeStyle=p.out?'#c00':'#fff';c.lineWidth=r0*.35;c.stroke()});
+if(!(dob&&gw)){inf.textContent='Isi tanggal lahir dan usia gestasi untuk menampilkan titik.';return}
+const nt=whoNote(pts.length,ng,ov)+(lo?' '+lo+' titik di luar skala sumbu grafik (lingkaran kosong di tepi grafik).':'');
+if(!pts.length){inf.textContent=nt+(t=='HC'?' Rentang grafik: 0–13 minggu.':' Rentang grafik: usia koreksi 0–6 bulan.');return}
+const p=pts[pts.length-1],r=tab[len?Math.round((p.x-45)*10):Math.round(p.x)],o=zp({L:r[0],M:r[1],S:r[2]},p.y);
+inf.textContent=nt+' Titik terakhir: '+(len?'panjang '+p.x.toFixed(1)+' cm':'usia koreksi '+(p.x/7).toFixed(1)+' minggu ('+(p.x/30.4375).toFixed(1)+' bulan)')+' · '+U+' '+p.y.toFixed(2)+' → z '+o.z.toFixed(2)+' · persentil '+o.p.toFixed(1)+' (WHO)'}
+const WI={};
+function plotWho(){
+const k=$('wk').value+$('sex').value,C=WCH[k],cv=$('cw');if(!C)return;
+let im=WI[k];if(!im){im=WI[k]=new Image();im.onload=plotWho;im.src=C.i;return}
+if(!im.complete||!im.naturalWidth)return;
+cv.width=C.w;cv.height=C.h;const c=cv.getContext('2d');c.drawImage(im,0,0);
+const dob=$('dob').value,gw=+$('gw').value,gd=+$('gd').value||0;if(!dob||!gw){$('i5').textContent='Isi tanggal lahir dan usia gestasi untuk menampilkan titik.';return}
+const ga=gw*7+gd,off=ga<259?280-ga:0,t=$('wk').value;
+const M=[{d:dob,w:+$('bw0').value,l:+$('l0').value,h:+$('h0').value}];
+log.forEach(e=>M.push({d:e.d,w:e.w,l:e.l,h:e.h}));
+const dt=$('dt').value;if(!log.some(e=>e.d==dt)&&(+$('bw1').value||+$('l1').value||+$('h1').value))M.push({d:dt,w:+$('bw1').value,l:+$('l1').value,h:+$('h1').value});
+const pts=[];let ng=0,ov=0;M.forEach(e=>{const m=(D(dob,e.d)-off)/30.4375;if(m<0){ng++;return}if(m>60){ov++;return}const kg=e.w/1000;let x=m,y=null;
+if(t=='WFA'&&kg)y=kg;else if(t=='LFA'&&e.l)y=e.l;else if(t=='HC'&&e.h)y=e.h;else if(t=='BMI'&&kg&&e.l)y=kg/Math.pow(e.l/100,2);else if(t=='WFL'&&kg&&e.l){x=e.l;y=kg}
+if(y!=null)pts.push([C.ax+C.bx*x,Math.max(6,Math.min(C.h-6,C.ay+C.by*y))])});
+$('i5').textContent=whoNote(pts.length,ng,ov);
+c.strokeStyle='#c00';c.lineWidth=3;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+pts.forEach(p=>{c.beginPath();c.arc(p[0],p[1],6,0,7);c.fillStyle='#c00';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke()});
+if(!pts.length){c.fillStyle='rgba(0,0,0,.7)';c.fillRect(C.w*.2,C.h*.45,C.w*.6,40);c.fillStyle='#fff';c.font='18px sans-serif';c.textAlign='center';c.fillText('Belum ada titik (usia koreksi ≥ 0 / data kurang)',C.w/2,C.h*.45+26)}
+}
+
+plot();
+</script></body></html>
